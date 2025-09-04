@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нажми меня!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.2s;
+        }
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        
+        #main-button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            font-size: 42px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.9);
+            transition: transform 0.1s;
+            margin-bottom: 20px;
+        }
+        
+        #main-button:active {
+            transform: scale(0.95);
+        }
+        
+        #text-display {
+            font-size: 24px;
+            min-height: 40px;
+            margin-top: 20px;
+            color: #ff0000;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+        }
+        
+        #final-text {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+            display: none;
+            animation: text-pulse 0.5s infinite;
+        }
+        
+        .warning {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            display: none;
+            z-index: 100;
+        }
+        
+        /* Анимация мигания для фона */
+        @keyframes blink {
+            0% { background-color: #000; }
+            50% { background-color: #f00; }
+            100% { background-color: #000; }
+        }
+        
+        /* Анимация эпилептического мигания (инверсная) */
+        @keyframes epilepsy-inverse {
+            0% { 
+                background-color: #000; 
+            }
+            50% { 
+                background-color: #f00; 
+            }
+            100% { 
+                background-color: #000; 
+            }
+        }
+        
+        /* Анимация инверсного текста */
+        @keyframes text-inverse {
+            0% { 
+                color: #ff0000;
+                text-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+            }
+            50% { 
+                color: #000;
+                text-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
+            }
+            100% { 
+                color: #ff0000;
+                text-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+            }
+        }
+        
+        .epilepsy-mode .flasher {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: epilepsy-inverse 0.2s infinite;
+            mix-blend-mode: difference;
+        }
+        
+        .inverse-text {
+            animation: text-inverse 0.2s infinite !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="main-button">Б</button>
+        <div id="text-display"></div>
+        <div id="final-text">БББББЛЛЛЛЛЛЯЯЯЯЯЯТЬЬЬЬЬЬ!!!!!!!</div>
+    </div>
+    
+    <div class="warning">ВНИМАНИЕ: Содержит мигающие эффекты! Не рекомендуется для людей с фотосенситивной эпилепсией.</div>
+
+    <script>
+        let clickCount = 0;
+        const maxClicks = 5;
+        const button = document.getElementById('main-button');
+        const textDisplay = document.getElementById('text-display');
+        const finalText = document.getElementById('final-text');
+        const body = document.body;
+        const warning = document.querySelector('.warning');
+        
+        button.addEventListener('click', function() {
+            clickCount++;
+            
+            // Мигание фона
+            body.style.animation = 'blink 0.3s';
+            setTimeout(() => {
+                body.style.animation = '';
+            }, 300);
+            
+            // Изменение текста в зависимости от количества нажатий
+            switch(clickCount) {
+                case 1:
+                    textDisplay.textContent = 'ббб.....';
+                    break;
+                case 2:
+                    textDisplay.textContent = 'бббллллл...';
+                    break;
+                case 3:
+                    textDisplay.textContent = 'ббббббббб...';
+                    break;
+                case 4:
+                    textDisplay.textContent = 'ббббббббллллллл...';
+                    break;
+                case maxClicks:
+                    // Финальное состояние
+                    button.style.display = 'none';
+                    textDisplay.style.display = 'none';
+                    finalText.style.display = 'block';
+                    warning.style.display = 'block';
+                    
+                    // Добавляем класс для инверсной анимации текста
+                    finalText.classList.add('inverse-text');
+                    
+                    // Включаем эпилептическое мигание (бесконечное)
+                    body.classList.add('epilepsy-mode');
+                    
+                    // Создаем несколько слоев мигания для усиления эффекта
+                    for (let i = 0; i < 3; i++) {
+                        const flasher = document.createElement('div');
+                        flasher.className = 'flasher';
+                        flasher.style.animationDelay = `${i * 0.1}s`;
+                        document.body.appendChild(flasher);
+                    }
+                    
+                    // Добавляем вибрацию (если поддерживается)
+                    if (navigator.vibrate) {
+                        setInterval(() => {
+                            navigator.vibrate([100, 50, 100, 50, 100]);
+                        }, 1000);
+                    }
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
